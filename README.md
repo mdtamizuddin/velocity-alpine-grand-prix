@@ -2,9 +2,15 @@
 
 A complete, browser-native 3D bicycle racing game. Eight riders, a 1.21 km alpine road circuit, three sectors, slipstreams, power slides, changing bike setups, a full race weekend loop and an original synthesised soundtrack — all built from code with Three.js and Web Audio. No external 3D models, textures or music files were downloaded.
 
+**▶ Play online:** <https://mdtamizuddin.github.io/velocity-alpine-grand-prix/>
+
 ![VELOCITY main menu](screenshots/menu.png)
 
 ## Play it
+
+Open the live game in your browser: **<https://mdtamizuddin.github.io/velocity-alpine-grand-prix/>**
+
+Or run it locally:
 
 ```bash
 npm install
