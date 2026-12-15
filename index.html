@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#080d12" />
+    <meta name="description" content="VELOCITY — Alpine Grand Prix. A complete 3D bicycle racing game: eight riders, a technical alpine circuit, slipstreams, sprints and photo finishes." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0f14'/%3E%3Cpath d='M15 46 31 17h8L23 46z' fill='%23d4ff3f'/%3E%3Cpath d='M31 46 47 17h8L39 46z' fill='%23f5f1e6'/%3E%3C/svg%3E" />
+    <title>VELOCITY — Alpine Grand Prix</title>
+  </head>
+  <body>
+    <div id="app" data-state="loading">
+      <canvas id="game-canvas" aria-label="VELOCITY 3D bicycle racing game"></canvas>
+      <div id="fx-vignette" aria-hidden="true"></div>
+      <div id="fx-speedlines" aria-hidden="true"></div>
+
+      <!-- ============================================================ -->
+      <!-- LOADING                                                      -->
+      <!-- ============================================================ -->
+      <section id="loading-screen" class="loading-screen" aria-label="Loading">
+        <div class="loading-grid" aria-hidden="true"></div>
+        <div class="loading-glow" aria-hidden="true"></div>
+        <div class="loading-inner">
+          <div class="loading-brand">
+            <div class="logo-mark big"><i></i><i></i><i></i></div>
+            <div class="loading-wordmark">VELOCITY</div>
+            <div class="loading-sub">ALPINE GRAND PRIX</div>
+          </div>
+          <div class="loading-rail">
+            <div class="loading-track"><div id="loading-bar" class="loading-fill"></div></div>
+            <div class="loading-row">
+              <span id="loading-status">BUILDING THE ALPINE CIRCUIT</span>
+              <span id="loading-percent">0%</span>
+            </div>
+          </div>
+          <p id="loading-tip" class="loading-tip">Tip: Tuck in behind a rival to save energy for the sprint.</p>
+        </div>
+        <div class="loading-foot">SEASON 2026 · ROUND 04 · LAGO DI VELO</div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MAIN MENU                                                    -->
+      <!-- ============================================================ -->
+      <section id="menu-screen" class="screen menu-screen" aria-label="Main menu">
+        <header class="site-header">
+          <div class="brand">
+            <div class="logo-mark"><i></i><i></i><i></i></div>
+            <div class="brand-text">
+              <span class="brand-name">VELOCITY</span>
+              <span class="brand-sub">ALPINE GRAND PRIX</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <span class="season-tag">SEASON 2026 <b>·</b> ROUND 04</span>
+            <button id="btn-sound-menu" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="m17 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <button id="btn-help-menu" class="icon-btn" type="button" aria-label="How to play" title="How to play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 1 1 4.4 2.5c-1.1.6-1.6 1.2-1.6 2.4M12 17.4v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="menu-content">
+          <div class="menu-left">
+            <div class="eyebrow"><span class="pulse-dot"></span> UCI ALPINE SERIES · LAGO DI VELO</div>
+            <h1 class="hero-title">
+              <span>RIDE BEYOND</span>
+              <span class="hero-outline">THE LIMIT.</span>
+            </h1>
+            <p class="hero-copy">
+              Seven rivals. One technical alpine circuit. Three laps of full-gas racing.
+              Find the slipstream, time your sprint, and own the ascent.
+            </p>
+
+            <div class="menu-cta">
+              <button id="btn-start" class="btn btn-primary btn-xl" type="button">
+                <span>START RACE</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="btn-garage" class="btn btn-ghost btn-xl" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="17" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 17 9.5 9h5L18 17M9.5 9l2 5h4.5M12 9l-1.5-2.5h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>BIKE GARAGE</span>
+              </button>
+            </div>
+
+            <div class="race-setup">
+              <div class="setup-group">
+                <span class="setup-label">DISTANCE</span>
+                <div class="segmented" id="laps-select" role="group" aria-label="Race distance">
+                  <button type="button" data-laps="2">2 LAPS</button>
+                  <button type="button" data-laps="3" class="active">3 LAPS</button>
+                  <button type="button" data-laps="5">5 LAPS</button>
+                </div>
+              </div>
+              <div class="setup-group">
+                <span class="setup-label">RIVALS</span>
+                <div class="segmented" id="difficulty-select" role="group" aria-label="Rival difficulty">
+                  <button type="button" data-difficulty="rookie">ROOKIE</button>
+                  <button type="button" data-difficulty="pro" class="active">PRO</button>
+                  <button type="button" data-difficulty="elite">ELITE</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="menu-meta">
+              <span><b>1.21</b> KM CIRCUIT</span>
+              <span><b>8</b> RIDERS</span>
+              <span><b>3</b> SECTORS</span>
+              <span id="best-time-label">BEST LAP <b>--:--.--</b></span>
+            </div>
+          </div>
+
+          <aside class="menu-right">
+            <div class="hero-card">
+              <div class="card-kicker"><span class="line"></span> CURRENT MACHINE</div>
+              <div class="card-bike-row">
+                <div>
+                  <h3 id="menu-bike-name">AERIS RS</h3>
+                  <p id="menu-bike-series">AERO RACE</p>
+                </div>
+                <span class="color-chip" id="menu-bike-chip"></span>
+              </div>
+              <div class="mini-stats" id="menu-bike-stats"></div>
+              <button id="btn-garage-card" class="link-btn" type="button">
+                CHANGE MACHINE
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="menu-footer">
+          <div class="key-row">
+            <span><kbd>W</kbd><kbd>↑</kbd> ACCELERATE</span>
+            <span><kbd>A</kbd><kbd>D</kbd> STEER</span>
+            <span><kbd>S</kbd> BRAKE</span>
+            <span><kbd>SHIFT</kbd> SPRINT</span>
+            <span><kbd>SPACE</kbd> POWER SLIDE</span>
+            <span><kbd>C</kbd> CAMERA</span>
+            <span><kbd>P</kbd> PAUSE</span>
+          </div>
+          <div class="menu-footnote">PROCEDURAL 3D · WEBGL · SYNTHESISED AUDIO</div>
+        </footer>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- BIKE GARAGE                                                  -->
+      <!-- ============================================================ -->
+      <section id="garage-screen" class="screen garage-screen" aria-label="Bike garage">
+        <header class="sub-header">
+          <button id="btn-garage-back" class="btn btn-small btn-ghost" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            BACK
+          </button>
+          <div class="brand small">
+            <div class="logo-mark"><i></i><i></i><i></i></div>
+            <div class="brand-text"><span class="brand-name">VELOCITY</span></div>
+          </div>
+          <div class="garage-count">03 MACHINES <span>·</span> 01 RIDER</div>
+        </header>
+
+        <div class="garage-heading">
+          <div class="eyebrow"><span class="pulse-dot"></span> VELOCITY FACTORY</div>
+          <h2>CHOOSE YOUR <span class="accent-text">MACHINE</span></h2>
+        </div>
+
+        <div class="garage-spotlight">
+          <div class="spec-card glass">
+            <div class="card-kicker"><span class="line"></span> IN FOCUS</div>
+            <div class="spec-title-row">
+              <div>
+                <h3 id="garage-selected-name">AERIS RS</h3>
+                <p id="garage-selected-series">AERO RACE</p>
+              </div>
+              <span class="color-chip big" id="garage-selected-chip"></span>
+            </div>
+            <p id="garage-selected-desc" class="spec-desc"></p>
+            <div class="garage-stats" id="garage-stats"></div>
+            <div class="spec-meta">
+              <div><span>WEIGHT</span><b id="garage-weight">7.1 KG</b></div>
+              <div><span>GEARING</span><b id="garage-gear">54 × 11</b></div>
+              <div><span>BUILD</span><b>CARBON MONOCOQUE</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-bottom">
+          <div class="bike-cards" id="bike-cards"></div>
+          <div class="garage-actions">
+            <span class="garage-hint">Pick a machine — it changes how the race feels.</span>
+            <div class="garage-action-buttons">
+              <button id="btn-garage-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+              <button id="btn-garage-race" class="btn btn-primary" type="button">
+                <span>RACE THIS BIKE</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- RACE HUD                                                     -->
+      <!-- ============================================================ -->
+      <section id="hud" class="hud" aria-label="Race telemetry">
+        <div class="hud-top">
+          <div class="hud-pos glass">
+            <div class="pos-number"><span id="pos-current">6</span><span class="pos-total" id="pos-total">/8</span></div>
+            <div class="pos-meta">
+              <span class="hud-label">POSITION</span>
+              <span id="pos-gap" class="pos-gap">—</span>
+            </div>
+          </div>
+
+          <div class="hud-center glass">
+            <div class="lap-line">
+              <span class="hud-label">LAP</span>
+              <strong id="lap-current">1</strong><span class="slash">/</span><span id="lap-total">3</span>
+              <span class="lap-name" id="lap-name">ALPINE CIRCUIT</span>
+            </div>
+            <div class="timer" id="race-timer">0:00.00</div>
+            <div class="lap-progress" aria-hidden="true">
+              <div class="lap-progress-fill" id="lap-progress-fill"></div>
+              <span class="cp-marker" style="left: 25%"></span>
+              <span class="cp-marker" style="left: 50%"></span>
+              <span class="cp-marker" style="left: 75%"></span>
+            </div>
+          </div>
+
+          <div class="hud-map glass">
+            <div class="map-head">
+              <span class="hud-label">ALPINE CIRCUIT</span>
+              <span id="map-sector">SECTOR 1</span>
+            </div>
+            <canvas id="minimap" width="440" height="300" aria-label="Circuit minimap"></canvas>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="speedo-wrap">
+            <canvas id="speedometer" width="600" height="600" aria-label="Speedometer"></canvas>
+            <div class="speed-readout">
+              <span id="speed-value">0</span>
+              <span class="speed-unit">KM/H</span>
+            </div>
+            <div class="speed-meta"><span>CADENCE</span><b id="cadence-value">0 RPM</b></div>
+          </div>
+
+          <div class="hud-bottom-center">
+            <div class="status-pills">
+              <div class="pill pill-brake" id="pill-brake">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="brake-dir">BRAKE</span>
+              </div>
+              <div class="pill pill-draft" id="pill-draft">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                SLIPSTREAM
+              </div>
+              <div class="pill pill-orange" id="pill-drift">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18c4-1 5-5 8-7s4-5 6-7M4 13c3 0 4-3 6-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                POWER SLIDE
+              </div>
+              <div class="pill pill-red" id="pill-offroad">OFF TRACK</div>
+              <div class="pill pill-red" id="pill-wrong">WRONG WAY</div>
+              <div class="pill pill-sprint" id="pill-sprint">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-8 12h6l-1 8 8-12h-6l1-8Z" fill="currentColor"/></svg>
+                SPRINTING
+              </div>
+            </div>
+            <div class="stamina glass" id="stamina-panel">
+              <div class="stamina-head">
+                <span class="hud-label">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-8 12h6l-1 8 8-12h-6l1-8Z" fill="currentColor"/></svg>
+                  SPRINT ENERGY
+                </span>
+                <span id="stamina-text">100%</span>
+              </div>
+              <div class="stamina-track">
+                <div class="stamina-fill" id="stamina-fill"></div>
+                <div class="stamina-ticks" aria-hidden="true"></div>
+              </div>
+              <div class="stamina-hint">HOLD <kbd>SHIFT</kbd> TO SPRINT · <kbd>SPACE</kbd> + STEER TO SLIDE</div>
+            </div>
+          </div>
+
+          <div class="hud-bottom-right">
+            <div class="cam-chip glass">
+              <span class="cam-dot"></span>
+              <span id="camera-mode-label">CHASE CAM</span>
+              <kbd>C</kbd>
+            </div>
+            <div class="lap-splits glass" id="lap-splits"></div>
+          </div>
+        </div>
+
+        <div id="warning-banner" class="warning-banner">WRONG WAY — TURN AROUND</div>
+        <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+
+        <div id="countdown" class="countdown" aria-live="assertive">
+          <div class="countdown-kicker" id="countdown-kicker">GET READY</div>
+          <div class="countdown-number" id="countdown-number">3</div>
+          <div class="countdown-sub" id="countdown-sub">3 LAPS · 8 RIDERS · PRO</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PAUSE                                                        -->
+      <!-- ============================================================ -->
+      <section id="pause-screen" class="overlay pause-screen" aria-label="Pause menu">
+        <div class="pause-panel glass-strong">
+          <div class="eyebrow"><span class="pulse-dot"></span> RACE SUSPENDED</div>
+          <h2 class="overlay-title">PAUSED</h2>
+          <div class="pause-meta">
+            <div><span>POSITION</span><b id="pause-pos">6th</b></div>
+            <div><span>LAP</span><b id="pause-lap">1 / 3</b></div>
+            <div><span>RACE TIME</span><b id="pause-time">0:00.00</b></div>
+          </div>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn btn-primary btn-wide" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+              RESUME RACE
+            </button>
+            <button id="btn-restart" class="btn btn-ghost btn-wide" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              RESTART RACE
+            </button>
+            <div class="pause-row">
+              <button id="btn-pause-sound" class="btn btn-ghost btn-small" type="button">SOUND: ON</button>
+              <button id="btn-help-pause" class="btn btn-ghost btn-small" type="button">CONTROLS</button>
+              <button id="btn-quit" class="btn btn-ghost btn-small btn-danger" type="button">QUIT TO MENU</button>
+            </div>
+          </div>
+          <p class="pause-tip">Tip: releasing the pedals before a tight bend lets you carry more speed through the apex.</p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- RESULTS                                                      -->
+      <!-- ============================================================ -->
+      <section id="results-screen" class="overlay results-screen" aria-label="Race results">
+        <div class="results-panel glass-strong">
+          <header class="results-header">
+            <div>
+              <div class="eyebrow"><span class="pulse-dot"></span> <span id="results-kicker">RACE COMPLETE · ALPINE GRAND PRIX</span></div>
+              <h2 class="overlay-title" id="results-title">RACE COMPLETE</h2>
+              <p class="results-sub" id="results-sub">3 laps · 3.62 km · PRO rivals</p>
+            </div>
+            <div class="results-place">
+              <span class="results-place-label">FINISHED</span>
+              <div class="results-place-number"><span id="results-position">1</span><span class="ordinal" id="results-position-total">ST</span><span class="of">/ 8</span></div>
+            </div>
+          </header>
+
+          <div class="results-body">
+            <div class="results-left">
+              <div class="result-stats">
+                <div class="result-stat"><span>TOTAL TIME</span><b id="results-total-time">0:00.00</b></div>
+                <div class="result-stat"><span>FASTEST LAP</span><b id="results-fastest-lap">0:00.00</b></div>
+                <div class="result-stat"><span>TOP SPEED</span><b id="results-top-speed">0 KM/H</b></div>
+                <div class="result-stat"><span>MACHINE</span><b id="results-bike">AERIS RS</b></div>
+              </div>
+              <div class="results-laps">
+                <div class="results-section-title">LAP TIMES</div>
+                <div id="results-lap-list" class="lap-list"></div>
+              </div>
+              <div class="results-actions">
+                <button id="btn-results-again" class="btn btn-primary" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  RACE AGAIN
+                </button>
+                <button id="btn-results-garage" class="btn btn-ghost" type="button">BIKE GARAGE</button>
+                <button id="btn-results-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+              </div>
+            </div>
+            <div class="results-right">
+              <div class="results-section-title">FINAL CLASSIFICATION <span class="classification-note">Official times</span></div>
+              <div class="results-table-wrap">
+                <table class="results-table">
+                  <thead>
+                    <tr><th>POS</th><th>RIDER</th><th>TEAM</th><th class="num">TIME</th><th class="num">GAP</th></tr>
+                  </thead>
+                  <tbody id="results-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- HELP MODAL                                                   -->
+      <!-- ============================================================ -->
+      <div id="help-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="modal-backdrop" data-close-help></div>
+        <div class="modal-panel glass-strong">
+          <button id="btn-help-close" class="modal-close icon-btn" type="button" aria-label="Close help">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="eyebrow"><span class="pulse-dot"></span> RIDER HANDBOOK</div>
+          <h2 class="overlay-title small" id="help-title">HOW TO RACE</h2>
+          <div class="help-grid">
+            <div class="help-controls">
+              <div class="help-row"><div class="keys"><kbd>W</kbd><kbd>↑</kbd></div><div><b>Accelerate</b><span>Pedal hard out of every corner.</span></div></div>
+              <div class="help-row"><div class="keys"><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></div><div><b>Steer</b><span>High speed means wider lines — brake first, then turn.</span></div></div>
+              <div class="help-row"><div class="keys"><kbd>S</kbd><kbd>↓</kbd></div><div><b>Brake</b><span>Scrub speed before the apex and recover energy.</span></div></div>
+              <div class="help-row"><div class="keys"><kbd>SHIFT</kbd></div><div><b>Sprint</b><span>Burns sprint energy for a big boost. Recharges when you ease off.</span></div></div>
+              <div class="help-row"><div class="keys"><kbd>SPACE</kbd><kbd>+</kbd><kbd>A</kbd>/<kbd>D</kbd></div><div><b>Power slide</b><span>Swing the bike into a corner for extra rotation — but it scrubs speed.</span></div></div>
+              <div class="help-row"><div class="keys"><kbd>R</kbd><kbd>P</kbd><kbd>C</kbd><kbd>M</kbd></div><div><b>Reset · Pause · Camera · Mute</b><span>R puts you back on the tarmac at your current position.</span></div></div>
+            </div>
+            <div class="help-notes">
+              <div class="help-note"><span class="note-index">01</span><div><b>Use the slipstream</b><p>Sit within a few metres behind a rival to draft. You’ll use less energy while sprinting and gain a little top speed.</p></div></div>
+              <div class="help-note"><span class="note-index">02</span><div><b>Respect the three sectors</b><p>Each lap has three checkpoints. You must pass all of them before the finish line counts your lap.</p></div></div>
+              <div class="help-note"><span class="note-index">03</span><div><b>Save the match sprint</b><p>On the final lap, the crowd gets louder and your rivals will empty their tanks. Keep some energy for the last 200 metres.</p></div></div>
+              <div class="help-note"><span class="note-index">04</span><div><b>Stay on the asphalt</b><p>Grass and gravel kill your speed. Touch the barriers and you’ll lose momentum, so keep it tidy.</p></div></div>
+            </div>
+          </div>
+          <div class="help-footer">
+            <span>Laps and rivals can be changed in the main menu.</span>
+            <button class="btn btn-primary btn-small" type="button" data-close-help>GOT IT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- TOUCH CONTROLS                                               -->
+      <!-- ============================================================ -->
+      <button id="btn-touch-pause" class="touch-pause" type="button" aria-label="Pause race">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+      <div id="touch-controls" aria-label="Touch driving controls">
+        <div class="touch-left">
+          <button type="button" class="touch-btn" data-touch="left" aria-label="Steer left">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="touch-btn" data-touch="right" aria-label="Steer right">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="touch-right">
+          <button type="button" class="touch-btn touch-small" data-touch="drift" aria-label="Power slide">SLIDE</button>
+          <button type="button" class="touch-btn touch-small" data-touch="sprint" aria-label="Sprint">SPRINT</button>
+          <button type="button" class="touch-btn touch-brake" data-touch="brake" aria-label="Brake">BRAKE</button>
+          <button type="button" class="touch-btn touch-go" data-touch="throttle" aria-label="Pedal">PEDAL</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

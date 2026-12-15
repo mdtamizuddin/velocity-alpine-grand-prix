@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>VELOCITY audio renderer</title></head>
+  <body>
+    <pre id="log">Renderer ready</pre>
+    <script type="module">
+      import { renderMusic } from '/src/audio.js';
+      function encodeWavBase64(buffer) {
+        const numCh = buffer.numberOfChannels;
+        const len = buffer.length;
+        const sr = buffer.sampleRate;
+        const dataSize = len * numCh * 2;
+        const ab = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(ab);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); writeStr(8, 'WAVE');
+        writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numCh, true);
+        view.setUint32(24, sr, true); view.setUint32(28, sr * numCh * 2, true); view.setUint16(32, numCh * 2, true); view.setUint16(34, 16, true);
+        writeStr(36, 'data'); view.setUint32(40, dataSize, true);
+        const chans = [];
+        for (let c = 0; c < numCh; c++) chans.push(buffer.getChannelData(c));
+        let off = 44;
+        for (let i = 0; i < len; i++) {
+          for (let c = 0; c < numCh; c++) {
+            let v = chans[c][i];
+            v = v > 0.99 ? 0.99 + Math.tanh(v - 0.99) * 0.01 : v < -0.99 ? -0.99 + Math.tanh(v + 0.99) * 0.01 : v;
+            view.setInt16(off, Math.max(-32768, Math.min(32767, Math.round(v * 32767))), true);
+            off += 2;
+          }
+        }
+        const bytes = new Uint8Array(ab);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+      window.renderTrack = async (kind) => {
+        const log = document.getElementById('log');
+        log.textContent = 'Rendering ' + kind + '...';
+        const t0 = performance.now();
+        const buf = await renderMusic(kind);
+        log.textContent = 'Rendered ' + kind + ' in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's';
+        return { duration: buf.duration, sampleRate: buf.sampleRate, wav: encodeWavBase64(buf) };
+      };
+      window.rendererReady = true;
+    </script>
+  </body>
+</html>

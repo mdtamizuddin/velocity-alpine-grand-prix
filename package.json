@@ -1,0 +1,25 @@
+{
+  "name": "velocity-alpine-grand-prix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VELOCITY — a complete 3D bicycle racing game built with Three.js and Web Audio.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "node tests/sim.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "tools:audio": "node tools/render-audio.mjs",
+    "tools:screenshots": "node tools/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "vite": "^8.4.3"
+  }
+}
